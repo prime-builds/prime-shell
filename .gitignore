@@ -11,3 +11,4 @@ services/python-backend/dist/
 apps/desktop/src-tauri/gen/
 artifacts/
 apps/desktop/src-tauri/resources/
+.vscode/

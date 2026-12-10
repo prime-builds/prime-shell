@@ -1,11 +1,5 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { Button, makeStyles, tokens } from "@fluentui/react-components";
-import {
-  Dismiss20Regular,
-  Square20Regular,
-  SquareMultiple20Regular,
-  Subtract20Regular,
-} from "@fluentui/react-icons";
+import React from "react";
+import { makeStyles, tokens } from "@fluentui/react-components";
 import { TITLE_BAR_HEIGHT } from "../types";
 
 const useStyles = makeStyles({
@@ -43,30 +37,6 @@ const useStyles = makeStyles({
     overflow: "hidden",
     textOverflow: "ellipsis",
   },
-  windowControls: {
-    display: "flex",
-    alignItems: "center",
-    height: "100%",
-  },
-  controlButton: {
-    minWidth: "46px",
-    height: "100%",
-    borderRadius: 0,
-    border: "none",
-    ":hover": {
-      backgroundColor: tokens.colorNeutralBackground1Hover,
-    },
-  },
-  closeButton: {
-    minWidth: "46px",
-    height: "100%",
-    borderRadius: 0,
-    border: "none",
-    ":hover": {
-      backgroundColor: tokens.colorStatusDangerBackground3,
-      color: "#FFFFFF",
-    },
-  },
 });
 
 interface TitleBarAdapterProps {
@@ -79,61 +49,6 @@ export const TitleBarAdapter: React.FC<TitleBarAdapterProps> = ({
   viewName,
 }) => {
   const styles = useStyles();
-  const [isMaximized, setIsMaximized] = useState(false);
-
-  useEffect(() => {
-    let unlisten: (() => void) | undefined;
-
-    async function checkMaximized() {
-      if (
-        typeof window !== "undefined" &&
-        (window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__
-      ) {
-        try {
-          const { getCurrentWindow } = await import("@tauri-apps/api/window");
-          const win = getCurrentWindow();
-          setIsMaximized(await win.isMaximized());
-          unlisten = await win.onResized(async () => {
-            setIsMaximized(await win.isMaximized());
-          });
-        } catch {
-          // ignore outside Tauri
-        }
-      }
-    }
-
-    checkMaximized();
-    return () => {
-      if (unlisten) unlisten();
-    };
-  }, []);
-
-  const handleMinimize = useCallback(async () => {
-    try {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().minimize();
-    } catch {
-      // ignore outside Tauri
-    }
-  }, []);
-
-  const handleMaximizeToggle = useCallback(async () => {
-    try {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().toggleMaximize();
-    } catch {
-      // ignore outside Tauri
-    }
-  }, []);
-
-  const handleClose = useCallback(async () => {
-    try {
-      const { getCurrentWindow } = await import("@tauri-apps/api/window");
-      await getCurrentWindow().close();
-    } catch {
-      // ignore outside Tauri
-    }
-  }, []);
 
   return (
     <header
@@ -157,34 +72,6 @@ export const TitleBarAdapter: React.FC<TitleBarAdapterProps> = ({
         )}
       </div>
 
-      <div className={styles.windowControls} role="toolbar" aria-label="Window Controls">
-        <Button
-          appearance="subtle"
-          className={styles.controlButton}
-          icon={<Subtract20Regular />}
-          onClick={handleMinimize}
-          aria-label="Minimize Window"
-          title="Minimize"
-        />
-
-        <Button
-          appearance="subtle"
-          className={styles.controlButton}
-          icon={isMaximized ? <SquareMultiple20Regular /> : <Square20Regular />}
-          onClick={handleMaximizeToggle}
-          aria-label={isMaximized ? "Restore Window" : "Maximize Window"}
-          title={isMaximized ? "Restore" : "Maximize"}
-        />
-
-        <Button
-          appearance="subtle"
-          className={styles.closeButton}
-          icon={<Dismiss20Regular />}
-          onClick={handleClose}
-          aria-label="Close Window"
-          title="Close"
-        />
-      </div>
     </header>
   );
 };
